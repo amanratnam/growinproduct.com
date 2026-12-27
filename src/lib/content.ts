@@ -43,16 +43,38 @@ export const hero = {
   lead: "Senior product leadership, embedded in your team for as long as you need it. The person who scopes the work is the one who ships it.",
 } as const;
 
+/* ---------------------------------------------------- the scroll story ---- */
+
+export const story = {
+  build: "Same five stages, every time",
+  tools: "Bring me in for",
+  ship: {
+    title: "Then it ships",
+    body: "Everything goes in one box, packed by the person who scoped it.",
+  },
+  impact: "The numbers, not the narrative",
+} as const;
+
+export const pages = {
+  work: { lines: ["Outcomes,", "not decks"], lead: "Four recent engagements. The clients stay anonymous; the numbers are exactly as measured." },
+  process: { lines: ["Same five stages,", "every time"], lead: "No methodology theatre and no black box. Each stage ends with something you can hold." },
+  about: { versus: "Not an agency", walk: "How I got here" },
+} as const;
+
 /* ------------------------------------------------------------ services ---- */
 
-export type ServiceIcon = "strategy" | "analysis" | "spec" | "workflow" | "ai" | "lead";
+export type ServiceIcon = "strategy" | "analysis" | "spec" | "workflow" | "ai" | "lead" | "unsure";
 
 export type Service = {
   id: string;
   icon: ServiceIcon;
   title: string;
+  /* the same thing in the words of whoever needs it */
+  need: string;
   summary: string;
   deliverables: readonly string[];
+  /* an example enquiry, shown as the placeholder on the contact form */
+  example: string;
 };
 
 export const services: readonly Service[] = [
@@ -60,45 +82,68 @@ export const services: readonly Service[] = [
     id: "strategy",
     icon: "strategy",
     title: "Product strategy",
+    need: "Not sure what to build next",
     summary: "Find the one workflow that keeps customers, then build the roadmap around it.",
     deliverables: ["Positioning", "North-star metric", "Roadmap", "Prioritisation model"],
+    example: "We have forty feature requests and no agreement on which ones matter.",
   },
   {
     id: "analysis",
     icon: "analysis",
     title: "Business analysis",
+    need: "Size the problem first",
     summary: "Name the problem and size it before anyone writes a line of code.",
     deliverables: ["Requirements", "Data audit", "Opportunity sizing", "Decision memo"],
+    example: "Onboarding is losing people, but nobody can say where or what it costs us.",
   },
   {
     id: "prds",
     icon: "spec",
     title: "PRDs & documentation",
+    need: "Engineers need clearer specs",
     summary: "Short, testable specs written with engineering in the room, not after it.",
     deliverables: ["PRDs", "User stories", "Acceptance criteria", "API contracts"],
+    example: "Specs change mid-sprint, so the same feature gets built twice.",
   },
   {
     id: "workflows",
     icon: "workflow",
     title: "Workflow design",
+    need: "Our process is slow or messy",
     summary: "Map how work really moves, then remove the handoffs nobody ever questioned.",
     deliverables: ["Process maps", "Routing rules", "SLAs", "Runbooks"],
+    example: "Approvals bounce between three teams and take a week.",
   },
   {
     id: "ai",
     icon: "ai",
     title: "AI & automation",
+    need: "AI that holds up in real use",
     summary: "LLM features with evals and a human in the loop, built to survive a bad model day.",
     deliverables: ["LLM features", "Eval harness", "Automation pipelines", "Guardrails"],
+    example: "Our support bot demos well, then gives customers wrong answers.",
   },
   {
     id: "leadership",
     icon: "lead",
     title: "Fractional leadership",
+    need: "A senior product lead, part-time",
     summary: "A senior product lead in your standups and roadmap reviews, for as long as you need one.",
     deliverables: ["Team coaching", "Roadmap ownership", "Hiring support", "Exec reporting"],
+    example: "Two squads, no head of product, and a launch in the spring.",
   },
 ];
+
+/* where the contact form starts: nobody should have to diagnose themselves */
+export const unsure = {
+  id: "unsure",
+  icon: "unsure",
+  title: "Not sure yet",
+  need: "Help me work out what I need",
+  summary: "Say what's going wrong in your own words. I'll tell you what kind of help fits, or that you don't need any.",
+  deliverables: ["A straight answer", "Where to look first", "A rough scope", "A sensible next step"],
+  example: "Growth has stalled since the summer and we each have a different theory why.",
+} as const satisfies Service;
 
 /* ---------------------------------------------------------------- cases ---- */
 
@@ -223,7 +268,6 @@ export const stages = [
 export const about = {
   title: ["One operator,", "no bench"],
   lead: "Grow In Product is one senior product operator, not a bench of juniors behind a polished pitch. The person on your first call is the person writing your specs and sitting in your demos.",
-  body: "A decade of work has had one throughline: turning fuzzy business problems into shipped, measurable product. Lately that includes a lot of AI and automation, used only where it earns its keep. Most of it has been in healthcare and B2B SaaS.",
 } as const;
 
 /* Agency vs. this practice, row by row. Every claim on the right is one the
@@ -342,6 +386,15 @@ export const reviews: readonly Review[] = [
 ];
 
 /* -------------------------------------------------------------- contact ---- */
+
+export const contact = {
+  title: "Bring the fuzzy problem",
+  ask: "What do you need help with?",
+  sent: {
+    title: "It's on its way",
+    body: "It lands in my inbox directly, and the reply comes from me. Usually the same day.",
+  },
+} as const;
 
 export const contactSteps = [
   ["You send this", "Two minutes. Half-formed is fine."],

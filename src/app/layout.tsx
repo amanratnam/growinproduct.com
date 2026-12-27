@@ -49,7 +49,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${anton.variable} ${montserrat.variable}`}>
+    <html lang="en" suppressHydrationWarning className={`${anton.variable} ${montserrat.variable}`}>
       <body>
         <a
           href="#main"

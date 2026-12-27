@@ -7,7 +7,7 @@ import { nav, site } from "@/lib/content";
    reach. One row on desktop, two short blocks on a phone. */
 export default function SiteFooter() {
   return (
-    <footer className="surface-ink">
+    <footer className="surface-ink relative z-[1]">
       <div className="shell py-10 md:py-12">
         <div className="flex flex-col gap-7 lg:flex-row lg:items-center lg:justify-between lg:gap-10">
           <Link href="/" aria-label={`${site.name}, home`} className="flex items-center gap-3">

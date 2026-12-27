@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { services } from "@/lib/content";
+import { services, unsure } from "@/lib/content";
 
 /* Contact form endpoint.
 
@@ -17,7 +17,7 @@ import { services } from "@/lib/content";
 const TO = "aman.singh.ratnam@gmail.com";
 const MAX = { name: 120, company: 160, email: 200, problem: 4000 } as const;
 
-const VALID_SERVICES = new Set<string>(services.map((s) => s.title));
+const VALID_SERVICES = new Set<string>([unsure, ...services].map((s) => s.title));
 
 function clean(value: unknown, max: number) {
   return typeof value === "string" ? value.trim().slice(0, max) : "";
@@ -62,7 +62,7 @@ export async function POST(request: Request) {
     errors.problem = "A sentence or two about the problem, please.";
   }
   if (!service || !VALID_SERVICES.has(service)) {
-    errors.service = "Pick the closest service.";
+    errors.service = "Pick the closest one, or \"Not sure yet\".";
   }
   if (Object.keys(errors).length) {
     return NextResponse.json({ errors }, { status: 422 });
