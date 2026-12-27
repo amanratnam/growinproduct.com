@@ -4,7 +4,7 @@ const isDev = process.env.NODE_ENV !== "production";
 
 /* Content-Security-Policy.
    - script/style need 'unsafe-inline' because Next injects inline hydration
-     scripts and GSAP/Framer set inline styles; this is a static marketing
+     scripts and React sets inline styles; this is a static marketing
      site with no auth or user data, so nonce-based CSP (which would force
      dynamic rendering) isn't worth the tradeoff.
    - dev/HMR additionally needs 'unsafe-eval' and a websocket connection. */

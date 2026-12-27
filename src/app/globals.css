@@ -8,25 +8,32 @@
    =========================================================================== */
 
 :root {
+  /* ---- the palette ---- */
+  --primary: #b9c255; /* pistachio: buttons, markers, anything to press */
+  --primary-soft: #dfe4ae;
+  --secondary: #e6f1fa; /* frost: surfaces and air */
+  --tertiary: #5798d7; /* iced denim: scenes, metal, water */
+  --tertiary-deep: #1d5a96; /* denim dark enough to be read as text: 6.1:1 on frost */
+
   /* ---- surfaces ---- */
   --bg: #ffffff;
-  --sand: #f4f2ee;
-  --ink: #0a0a0a;
+  --sand: var(--secondary);
+  --ink: #0d1b2b;
 
-  /* ---- text. Every text colour clears WCAG AA on both white and sand. ---- */
-  --ink-2: #262626; /* strong body copy */
-  --muted: #595959; /* body copy: 7.0:1 on white, 6.4:1 on sand */
-  --faint: #6e6e6e; /* labels and meta: 5.1:1 on white, 4.6:1 on sand */
-  --on-ink: rgba(255, 255, 255, 0.72); /* body copy on the ink surface */
-  --on-ink-faint: rgba(255, 255, 255, 0.56);
+  /* ---- text. Every colour here clears WCAG AA on white and on frost. ---- */
+  --ink-2: #21344a;
+  --muted: #44586e;
+  --faint: #52667c;
+  --on-ink: rgba(230, 241, 250, 0.8);
+  --on-ink-faint: rgba(230, 241, 250, 0.64);
 
   /* ---- lines ---- */
-  --rule: #e3e0da;
-  --rule-strong: #cdc8bf;
-  --rule-ink: rgba(255, 255, 255, 0.14);
+  --rule: #d3e2f0;
+  --rule-strong: #b3cbe1;
+  --rule-ink: rgba(230, 241, 250, 0.16);
 
-  --accent: #d81e20;
-  --accent-deep: #b3161a;
+  --accent: var(--tertiary-deep);
+  --accent-deep: #164672;
 
   /* ---- geometry ---- */
   --pad: clamp(20px, 4vw, 48px); /* page gutter; everything aligns to it */
@@ -60,6 +67,10 @@
   --color-rule: var(--rule);
   --color-rule-strong: var(--rule-strong);
   --color-accent: var(--accent);
+  --color-primary: var(--primary);
+  --color-secondary: var(--secondary);
+  --color-tertiary: var(--tertiary);
+  --color-tertiary-deep: var(--tertiary-deep);
   --font-sans: var(--font-montserrat);
   --font-display: var(--font-anton);
 }
@@ -222,13 +233,14 @@ body {
   scale: 0.97;
 }
 .pill--solid {
+  color: var(--ink);
+  background: var(--primary);
+  border-color: var(--primary);
+}
+.pill--solid:hover {
   color: var(--bg);
   background: var(--ink);
   border-color: var(--ink);
-}
-.pill--solid:hover {
-  background: var(--accent);
-  border-color: var(--accent);
 }
 /* on the accent band: white button, ink on hover */
 .pill--light {
@@ -309,7 +321,7 @@ body {
 }
 
 :where(a, button, select, textarea, input):focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--tertiary-deep);
   outline-offset: 3px;
 }
 
@@ -327,7 +339,7 @@ body {
 }
 .card--link:hover {
   border-color: var(--ink);
-  box-shadow: 0 18px 40px -28px rgba(10, 10, 10, 0.35);
+  box-shadow: 0 18px 40px -28px rgba(13, 27, 43, 0.35);
 }
 
 /* -------------------------------------------------------------- stars ---- */
@@ -335,7 +347,7 @@ body {
 .stars {
   display: inline-flex;
   gap: 2px;
-  color: var(--accent);
+  color: var(--tertiary-deep);
 }
 
 /* ------------------------------------------------------------ carousel ---- */
@@ -363,404 +375,830 @@ body {
   scroll-snap-align: start;
 }
 
-/* ------------------------------------------------------------- stepper ---- */
+/* ------------------------------------------------------- contact card ---- */
 
-/* Home-page process: five stages on one line, with a single dot travelling
-   the rail. The only motion in the section, and it never covers text. */
-.stepper__rail {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 0;
-  height: 1px;
-  background: var(--rule-strong);
+.typed {
+  animation: typed 0.01s linear backwards;
 }
-.stepper__dot {
-  position: absolute;
-  top: -4px;
-  left: 0;
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: var(--accent);
-  box-shadow: 0 0 0 5px rgba(216, 30, 32, 0.14);
-  animation: stepper-travel 12s linear infinite;
-}
-@keyframes stepper-travel {
+@keyframes typed {
   from {
-    left: 0%;
-  }
-  to {
-    left: calc(100% - 9px);
-  }
-}
-/* vertical on phones */
-@media (max-width: 1023px) {
-  .stepper__rail {
-    left: 4px;
-    right: auto;
-    top: 0;
-    bottom: 0;
-    width: 1px;
-    height: auto;
-  }
-  .stepper__dot {
-    left: -4px;
-    top: 0;
-    animation-name: stepper-travel-y;
-  }
-  @keyframes stepper-travel-y {
-    from {
-      top: 0%;
-    }
-    to {
-      top: calc(100% - 9px);
-    }
+    opacity: 0;
   }
 }
 
-/* --------------------------------------------------------- liquid glass -- */
-
-/* The contact card. The "light bending" at the edges is three layers:
-   a backdrop blur+saturate for the refraction through the pane, an inset
-   highlight ring that catches light on the top-left and shadow on the
-   bottom-right, and a fixed specular band across the surface. */
-.glass {
+.cc {
+  --swap: cubic-bezier(0.76, 0, 0.23, 1);
+  --tw: clamp(230px, 20vw, 290px); /* width of the coloured panel */
   position: relative;
-  isolation: isolate;
+  margin-top: clamp(76px, 11vh, 118px);
+}
+.cc-body {
+  display: grid;
+  grid-template-columns: 296px minmax(0, 1fr);
+  gap: clamp(18px, 2vw, 30px);
+  align-items: center;
+}
+
+/* the first question, with every answer spelled out */
+.cc-rail {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  padding: 1.1rem 0.65rem 0.65rem;
   border-radius: 28px;
-  background: linear-gradient(
-    135deg,
-    rgba(255, 255, 255, 0.78) 0%,
-    rgba(255, 255, 255, 0.5) 48%,
-    rgba(255, 255, 255, 0.68) 100%
-  );
-  backdrop-filter: blur(26px) saturate(165%);
-  -webkit-backdrop-filter: blur(26px) saturate(165%);
-  box-shadow:
-    inset 1px 1px 0 rgba(255, 255, 255, 0.95),
-    inset -1px -1px 0 rgba(10, 10, 10, 0.06),
-    inset 0 0 40px rgba(255, 255, 255, 0.35),
-    0 30px 70px -30px rgba(10, 10, 10, 0.3),
-    0 4px 14px -6px rgba(10, 10, 10, 0.12);
-  border: 1px solid rgba(255, 255, 255, 0.6);
+  background: rgba(255, 255, 255, 0.66);
+  backdrop-filter: blur(18px);
+  animation: cc-rise 0.6s var(--ease) 1.2s backwards;
+}
+.cc-ask {
+  float: left;
+  grid-column: 1 / -1; /* lets a legend sit inside its fieldset's padding */
+  margin-bottom: 0.6rem;
+  padding: 0 0.9rem;
+  font-size: 1rem;
+  white-space: nowrap;
+  font-weight: 600;
+}
+.cc-pick {
+  position: relative;
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr);
+  gap: 0.85rem;
+  align-items: center;
+  min-height: 58px;
+  padding: 0.5rem 0.9rem;
+  border-radius: 16px;
+  color: var(--ink);
+  cursor: pointer;
+  transition: background-color 0.35s var(--ease);
+  animation: cc-pop 0.5s var(--ease) calc(1.35s + var(--i) * 0.05s) backwards;
+}
+.cc-need {
+  display: block;
+  margin-top: 0.15rem;
+  color: var(--ink-2);
+  font-size: 0.8125rem;
+  line-height: 1.3;
+}
+.cc-pick:hover {
+  background: rgba(255, 255, 255, 0.85);
+}
+.cc-pick:has(input:checked) {
+  background: var(--next);
+}
+.cc-pick:has(input:checked) .cc-need {
+  color: var(--ink);
+}
+.cc-pick:has(input:focus-visible) {
+  outline: 2px solid var(--tertiary-deep);
+  outline-offset: 2px;
+}
+@keyframes cc-pop {
+  from {
+    opacity: 0;
+    translate: -14px 0;
+  }
+}
+/* opens out of a pill standing in the middle of the wave */
+.cc-card {
+  position: relative;
+  min-height: 500px;
+  animation: cc-open 1.05s var(--swap) 0.65s backwards;
+}
+@keyframes cc-open {
+  0% {
+    opacity: 0;
+    clip-path: inset(44% calc(50% - 24px) 44% calc(50% - 24px) round 24px);
+  }
+  14% {
+    opacity: 1;
+  }
+  38% {
+    clip-path: inset(16% calc(50% - 26px) 16% calc(50% - 26px) round 26px);
+  }
+  /* square with the card first, so its own corners are the ones you see */
+  94% {
+    clip-path: inset(0 0 0 0 round 32px);
+  }
+  100% {
+    clip-path: inset(-190px -60px -90px -130px round 32px);
+  }
+}
+.cc-perch {
+  position: absolute;
+  right: clamp(70px, 11vw, 170px);
+  top: 0;
+  width: 1px;
+  height: 0;
 }
 
-.glass::before {
+.cc-tint {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: calc(var(--tw) + 40px);
+  border-radius: 32px 0 0 32px;
+  background: var(--tint);
+  color: var(--ink);
+  box-shadow: 0 40px 70px -30px color-mix(in srgb, var(--tint) 85%, #0d1b2b);
+}
+.cc-disc {
+  position: absolute;
+  left: calc(var(--tw) * 0.5);
+  top: 118px;
+  width: 150px;
+  height: 150px;
+  margin: -75px 0 0 -75px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--ink) 88%, var(--tint));
+  animation: cc-disc 0.75s var(--ease) 0.35s backwards;
+}
+@keyframes cc-disc {
+  from {
+    scale: 0;
+  }
+}
+.cc-get {
+  position: absolute;
+  left: 28px;
+  top: 232px;
+  font-size: 0.9375rem;
+}
+.cc-bars {
+  position: absolute;
+  left: 28px;
+  bottom: 28px;
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  height: 84px;
+}
+.cc-bars span {
+  width: 22px;
+  height: 22px;
+  border-radius: 11px;
+  background: rgba(255, 255, 255, 0.55);
+  transition:
+    height 0.6s var(--swap),
+    background-color 0.4s var(--ease);
+}
+.cc-bars span[data-on="true"] {
+  height: calc(var(--h) * 100%);
+  background: #fff;
+}
+.cc-bars span:last-child[data-on="true"] {
+  background: var(--ink);
+}
+
+.cc-object {
+  position: absolute;
+  z-index: 1;
+  left: calc(var(--tw) * 0.5 - 300px);
+  top: -232px;
+  width: 560px;
+  height: 560px;
+  pointer-events: none;
+  opacity: 0;
+}
+.cc-object[data-on="true"] {
+  opacity: 1;
+}
+
+.cc-sheet {
+  position: relative;
+  z-index: 2;
+  margin-left: var(--tw);
+  padding: clamp(20px, 2.6vw, 38px) clamp(20px, 3vw, 44px);
+}
+/* the panel itself is only the backdrop, so it can slide while the fields
+   stay exactly where they are */
+.cc-sheet::before {
   content: "";
   position: absolute;
-  inset: 0;
   z-index: -1;
-  border-radius: inherit;
-  background: linear-gradient(
-    105deg,
-    transparent 18%,
-    rgba(255, 255, 255, 0.5) 34%,
-    rgba(255, 255, 255, 0.12) 44%,
-    transparent 62%
-  );
-  pointer-events: none;
+  inset: 0 0 0 0;
+  border-radius: 32px;
+  background: #fff;
+  box-shadow: 0 40px 80px -44px rgba(13, 27, 43, 0.55);
+  transition:
+    left 0.56s var(--swap),
+    top 0.56s var(--swap);
+  animation: cc-uncover 0.8s var(--swap) 1.6s backwards;
 }
-
-/* corner refraction: brighter, tighter light right at the radii */
-.glass::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  border-radius: inherit;
-  padding: 1px;
-  background: conic-gradient(
-    from 130deg,
-    rgba(255, 255, 255, 0.95),
-    rgba(255, 255, 255, 0.15) 25%,
-    rgba(255, 255, 255, 0.8) 50%,
-    rgba(255, 255, 255, 0.12) 75%,
-    rgba(255, 255, 255, 0.95)
-  );
-  -webkit-mask:
-    linear-gradient(#000 0 0) content-box,
-    linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask:
-    linear-gradient(#000 0 0) content-box,
-    linear-gradient(#000 0 0);
-  mask-composite: exclude;
-  pointer-events: none;
+.cc-card[data-cover="true"] .cc-sheet::before {
+  left: calc(var(--tw) * -1);
 }
-
-.glass-field {
+@keyframes cc-uncover {
+  from {
+    left: calc(var(--tw) * -1);
+  }
+}
+.cc-window {
+  height: 5.6rem;
+  margin-top: 0.35rem;
+  overflow: hidden;
+}
+.cc-strip {
+  transition: transform 1.15s var(--swap);
+}
+.cc-strip > div {
+  height: 5.6rem;
+}
+.cc-reel,
+.cc-fields,
+.cc-send {
+  animation: cc-rise 0.6s var(--ease) 1.45s backwards;
+}
+.cc-fields {
+  animation-delay: 1.55s;
+}
+.cc-send {
+  animation-delay: 1.65s;
+}
+@keyframes cc-rise {
+  from {
+    opacity: 0;
+    translate: 0 26px;
+  }
+}
+.cc-fields {
+  display: grid;
+  gap: 0.9rem 1rem;
+}
+@media (min-width: 640px) {
+  .cc-fields {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+.cc-label {
+  display: block;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.cc-field {
   width: 100%;
-  border: 1px solid rgba(10, 10, 10, 0.14);
+  margin-top: 0.35rem;
+  padding: 0.7rem 0.95rem;
+  border: 1.5px solid var(--rule);
   border-radius: 14px;
-  background: rgba(255, 255, 255, 0.7);
-  padding: 0.85rem 1rem;
+  background: color-mix(in srgb, var(--secondary) 45%, #fff);
+  color: var(--ink);
   font-size: 1rem; /* 16px stops iOS zooming the page on focus */
   line-height: 1.4;
-  color: var(--ink);
   outline: none;
   transition:
     border-color 0.2s var(--ease),
     background-color 0.2s var(--ease),
     box-shadow 0.2s var(--ease);
 }
-.glass-field::placeholder {
-  color: rgba(10, 10, 10, 0.42);
+.cc-field::placeholder {
+  color: #5f7388;
 }
-.glass-field:hover {
-  background: rgba(255, 255, 255, 0.85);
+.cc-field:hover {
+  border-color: var(--rule-strong);
 }
-.glass-field:focus {
-  border-color: var(--accent);
+.cc-field:focus {
+  border-color: var(--tertiary-deep);
   background: #fff;
-  box-shadow: 0 0 0 4px rgba(216, 30, 32, 0.12);
+  box-shadow: 0 0 0 4px rgba(87, 152, 215, 0.28);
 }
-.glass-field[aria-invalid="true"] {
-  border-color: var(--accent);
+.cc-field[aria-invalid="true"] {
+  border-color: #a3262b;
 }
-select.glass-field {
-  appearance: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%230a0a0a' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E");
-  background-repeat: no-repeat;
-  background-position: right 1rem center;
-  padding-right: 2.4rem;
-}
-
-/* ------------------------------------------------------- live diagrams ---- */
-
-/* Case and stage diagrams are drawn static; only the packets travelling
-   through them move (SVG animateMotion), so the meaning is readable on the
-   first frame. */
-.wa-ring {
-  transform-origin: 160px 100px;
-  animation: wa-ring 3.4s ease-out infinite;
-}
-@keyframes wa-ring {
-  0% {
-    transform: scale(1);
-    opacity: 0.5;
-  }
-  70%,
-  100% {
-    transform: scale(1.5);
-    opacity: 0;
-  }
+.cc-send {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.25rem;
+  margin-top: 1.25rem;
 }
 
-/* ------------------------------------------------------- keyword field ---- */
-
-/* Perspective container for the contact page's word cloud. */
-.kw-scene {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  pointer-events: none;
-  perspective: 900px;
-  perspective-origin: 50% 50%;
+/* sent: a circle wipes the card away from its corner */
+@property --wipe {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 0%;
 }
-
-/* Soft colour fields behind everything. Glass has nothing to refract on a flat
-   white page — these give the pane something to blur and bend. */
-.kw-scene::before,
-.kw-scene::after {
-  content: "";
-  position: absolute;
-  border-radius: 50%;
-  filter: blur(70px);
-  pointer-events: none;
+.cc-body[data-sent="true"] {
+  mask-image: radial-gradient(circle at 12% 0%, transparent var(--wipe), #000 calc(var(--wipe) + 0.2%));
+  animation: cc-wipe 0.85s var(--swap) forwards;
 }
-.kw-scene::before {
-  width: 58vw;
-  height: 58vw;
-  left: -12vw;
-  top: 4vh;
-  background: radial-gradient(
-    circle,
-    rgba(216, 30, 32, 0.16) 0%,
-    rgba(216, 30, 32, 0.05) 45%,
-    transparent 70%
-  );
-}
-.kw-scene::after {
-  width: 52vw;
-  height: 52vw;
-  right: -10vw;
-  bottom: -6vh;
-  background: radial-gradient(
-    circle,
-    rgba(10, 10, 10, 0.12) 0%,
-    rgba(10, 10, 10, 0.04) 45%,
-    transparent 70%
-  );
-}
-
-.kw-field {
-  position: absolute;
-  inset: 0;
-  transform-style: preserve-3d;
-  transform: rotateY(calc(var(--px, 0) * 7deg)) rotateX(calc(var(--py, 0) * -5deg));
-}
-
-.kw-word {
-  position: absolute;
-  /* Placement goes through left/top, not translate: a percentage inside
-     translate() resolves against the element's own box, so every word would
-     land within a few pixels of the centre regardless of its coordinates. */
-  left: calc(50% + var(--x));
-  top: calc(50% + var(--y));
-  white-space: nowrap;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  font-size: calc(var(--size, 1) * clamp(0.85rem, 1.5vw, 1.6rem));
-  color: var(--ink);
-  opacity: calc(0.035 + var(--depth, 0.5) * 0.085);
-  transform-style: preserve-3d;
-  transform: translate3d(
-    calc(-50% + (var(--px, 0) * var(--depth, 0.5) * 44px)),
-    calc(-50% + (var(--py, 0) * var(--depth, 0.5) * 34px)),
-    var(--z)
-  );
-  /* The slow bob runs on the independent `translate` property, which
-     composes with the parallax transform without forcing layout. */
-  animation: kw-drift var(--drift, 18s) ease-in-out infinite alternate;
-  animation-delay: var(--drift-delay, 0s);
-}
-.kw-word:nth-child(4n + 2) {
-  color: var(--accent);
-  opacity: calc(0.045 + var(--depth, 0.5) * 0.11);
-}
-@keyframes kw-drift {
+@keyframes cc-wipe {
   to {
-    translate: 0 -14px;
+    --wipe: 125%;
   }
 }
-
-/* --------------------------------------------------------- characters ---- */
-
-/* Inhabitants that live in their own strip of the layout. Each sits in a
-   full-bleed track and crosses it on a loop. */
-.char-strip {
-  position: relative;
-  overflow: hidden;
-  pointer-events: none;
-  /* lets a walker cross exactly this strip's width (100cqw), whether the
-     strip is full-bleed or a narrow lane inside a card */
-  container-type: inline-size;
-}
-
-.char-walk {
+.cc-sent {
   position: absolute;
-  bottom: 0;
-  left: 0;
+  z-index: 3;
+  left: clamp(0px, 5vw, 72px);
+  top: clamp(0px, 5vh, 48px);
+}
+.cc-voice {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 30px;
+}
+.cc-voice i {
+  width: 4px;
   height: 100%;
-  animation: char-cross var(--char-dur, 34s) linear infinite;
-  animation-delay: var(--char-delay, 0s);
-  animation-direction: var(--char-dir, normal);
-  will-change: transform;
+  border-radius: 2px;
+  background: var(--tertiary-deep);
+  animation: cc-voice 0.7s ease-in-out calc(var(--i) * -0.13s) infinite alternate;
 }
-@keyframes char-cross {
+@keyframes cc-voice {
   from {
-    transform: translateX(-60px);
+    scale: 1 0.18;
   }
-  to {
-    transform: translateX(100cqw);
+}
+.cc-after {
+  animation: cc-rise 0.6s var(--ease) 1.25s backwards;
+}
+
+/* phones: the coloured panel lies on top, and the form slides up over it */
+@media (max-width: 899px) {
+  .cc {
+    --th: 212px;
+    margin-top: 14px;
+  }
+  .cc-body {
+    display: block;
+  }
+  .cc-ask {
+    padding: 0;
+    font-size: 1.125rem;
+  }
+  /* two columns of names; the card below explains whichever is chosen */
+  .cc-rail {
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    margin-bottom: 74px;
+    padding: 0;
+    background: none;
+    backdrop-filter: none;
+  }
+  .cc-pick {
+    gap: 0.6rem;
+    min-height: 50px;
+    padding: 0.4rem 0.7rem;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.5);
+    font-size: 0.875rem;
+  }
+  .cc-pick:first-of-type {
+    grid-column: 1 / -1;
+  }
+  .cc-pick:not(:first-of-type) .cc-need {
+    display: none;
+  }
+  .cc-tint {
+    inset: 0 0 auto 0;
+    width: auto;
+    height: calc(var(--th) + 40px);
+    border-radius: 28px 28px 0 0;
+  }
+  .cc-disc {
+    left: 26%;
+    top: 92px;
+    width: 122px;
+    height: 122px;
+    margin: -61px 0 0 -61px;
+  }
+  .cc-object {
+    left: calc(26% - 218px);
+    top: -136px;
+    width: 400px;
+    height: 400px;
+  }
+  .cc-get {
+    left: 54%;
+    top: 22px;
+  }
+  .cc-bars {
+    left: 54%;
+    top: 136px;
+    bottom: auto;
+    height: 58px;
+  }
+  .cc-bars span {
+    width: 18px;
+    height: 18px;
+  }
+  .cc-sheet {
+    margin-left: 0;
+    top: var(--th);
+    margin-bottom: var(--th);
+    padding: 22px 20px 24px;
+  }
+  .cc-sheet::before {
+    border-radius: 28px;
+    animation-name: cc-uncover-up;
+  }
+  .cc-card[data-cover="true"] .cc-sheet::before {
+    left: 0;
+    top: calc(var(--th) * -1);
+  }
+  @keyframes cc-uncover-up {
+    from {
+      top: calc(var(--th) * -1);
+    }
+  }
+  .cc-perch {
+    right: 62px;
+  }
+  .cc-window,
+  .cc-strip > div {
+    height: 7.6rem;
   }
 }
 
-.char-bob {
-  animation: char-bob 0.62s ease-in-out infinite alternate;
-  transform-origin: 50% 100%;
-}
-@keyframes char-bob {
-  to {
-    transform: translateY(-1.6px);
-  }
-}
+/* ------------------------------------------------------- scroll world ---- */
 
-.char-leg {
-  transform-origin: top center;
-  animation: char-step 0.62s ease-in-out infinite alternate;
+/* One fixed canvas behind ordinary sections. Every section also
+   carries its own flat version of its sky, so the page is complete before the
+   canvas is ready and stays complete if WebGL never arrives. */
+.staged {
+  position: relative;
+  isolation: isolate;
 }
-.char-leg--b {
-  animation-direction: alternate-reverse;
-}
-@keyframes char-step {
-  from {
-    transform: rotate(-16deg);
-  }
-  to {
-    transform: rotate(16deg);
-  }
-}
-
-.char-push {
-  animation: char-push 0.62s ease-in-out infinite alternate;
-}
-@keyframes char-push {
-  to {
-    transform: translateX(1.4px);
-  }
-}
-
-.char-ladder {
-  position: absolute;
+.world {
+  position: fixed;
   inset: 0;
+  z-index: -1;
+  opacity: 0;
+  transition: opacity 0.9s var(--ease);
   pointer-events: none;
 }
-.char-climb {
-  animation: char-climb var(--char-dur, 16s) linear infinite;
-  will-change: transform;
+.world-on .world {
+  opacity: 1;
 }
-@keyframes char-climb {
-  0% {
-    transform: translateY(196px);
-    opacity: 0;
+.chapter {
+  position: relative;
+}
+.chapter__pin {
+  position: sticky;
+  top: var(--header-h);
+  height: calc(100svh - var(--header-h));
+}
+.chapter--dawn {
+  background: linear-gradient(#a9cdef, #f4f7e4 58%, #d6e5f2);
+}
+.chapter--denim {
+  background: var(--tertiary);
+}
+.chapter--pistachio {
+  background: linear-gradient(#c3cc6c, #eef2cc 60%, #b9c255);
+}
+.chapter--dusk {
+  background: linear-gradient(#16355c, #1d4470);
+}
+.chapter--night {
+  background: #081523;
+}
+.chapter--above {
+  background: linear-gradient(#5798d7, #e6f1fa);
+}
+.world-on .chapter {
+  background: none;
+}
+
+/* A phone on its side: short and wide. Dense panes lie down along the bottom
+   edge, story and table side by side, and leave the scene the space above. */
+@media (max-height: 560px) and (orientation: landscape) {
+  .chapter__pin > .shell {
+    justify-content: flex-end;
+    padding-bottom: 12px;
   }
-  8% {
-    opacity: 1;
+  .sheet {
+    max-width: none;
+    padding: 0.75rem 1.1rem;
+    font-size: 0.8125rem;
   }
-  88% {
-    opacity: 1;
+  .sheet[data-turned] {
+    display: grid;
+    grid-template-columns: 1fr 1.1fr;
+    column-gap: 1.75rem;
+    align-items: center;
   }
-  100% {
-    transform: translateY(-26px);
-    opacity: 0;
+  .sheet .display {
+    font-size: 1.35rem;
+  }
+  .sheet .turn-figure {
+    margin-top: 0.1rem;
+  }
+  .sheet .swap-line {
+    font-size: 0.8125rem;
+    line-height: 1.4;
+  }
+  .sheet [role="table"],
+  .sheet table {
+    margin-top: 0.25rem;
+    font-size: 0.8125rem;
+  }
+  .sheet .flip {
+    padding: 0.28rem 0;
+    font-size: 0.8125rem;
+  }
+  .sheet th,
+  .sheet td {
+    padding-block: 0.3rem;
   }
 }
 
-.char-point {
-  transform-origin: 17px 16px;
-  animation: char-point 2.6s ease-in-out infinite alternate;
+/* ---- the opening ---- */
+/* Held back until the laptop is open; shown regardless if nothing arrives. */
+[data-intro="wait"] .site-bar,
+[data-intro="wait"] .staged [data-chapter="hero"] > * {
+  opacity: 0;
+  animation: intro-bail 0.4s 14s forwards;
 }
-@keyframes char-point {
+@keyframes intro-bail {
   to {
-    transform: rotate(-9deg);
+    opacity: 1;
   }
 }
-.char-nod {
-  transform-origin: 12px 20px;
-  animation: char-nod 1.9s ease-in-out infinite alternate;
+[data-intro] {
+  overflow: hidden;
 }
-@keyframes char-nod {
-  to {
-    transform: rotate(5deg);
+[data-intro="play"] .site-bar,
+[data-intro="play"] .staged [data-chapter="hero"] > * {
+  opacity: 0;
+  pointer-events: none;
+  will-change: transform;
+}
+/* the first frame as a still, so the desk is there before the engine is */
+[data-intro] .staged::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  background: #4c6d95 url("/world/desk-wide.webp") center / cover;
+}
+@media (orientation: portrait) {
+  [data-intro] .staged::before {
+    background-image: url("/world/desk-tall.webp");
   }
 }
-.char-chart {
-  stroke-dasharray: 120;
-  animation: char-chart 5s ease-in-out infinite;
+[data-intro] .staged .chapter {
+  background: none;
 }
-@keyframes char-chart {
-  0% {
-    stroke-dashoffset: 120;
+.intro-skip {
+  position: fixed;
+  right: var(--pad);
+  bottom: max(24px, env(safe-area-inset-bottom));
+  z-index: 60;
+  min-height: 44px;
+  padding: 0 1.1rem;
+  border-radius: 999px;
+  background: rgba(13, 27, 43, 0.45);
+  color: #fff;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  backdrop-filter: blur(10px);
+  transition: background-color 0.2s var(--ease);
+}
+.intro-skip:hover {
+  background: var(--ink);
+}
+
+.chapter--meadow {
+  background: linear-gradient(#a9cdef, #f6f8e2 60%, #d5dc98);
+}
+
+/* A pane for dense reading: enough ground for a table, thin enough that the
+   scene still moves behind it. */
+.sheet {
+  border-radius: 24px;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  background: rgba(255, 255, 255, 0.74);
+  backdrop-filter: blur(22px) saturate(150%);
+  box-shadow:
+    inset 1px 1px 0 rgba(255, 255, 255, 0.8),
+    0 30px 60px -34px rgba(13, 27, 43, 0.45);
+  color: var(--ink);
+}
+.sheet--dark {
+  border-color: rgba(255, 255, 255, 0.14);
+  background: rgba(8, 20, 34, 0.66);
+  box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.12);
+  color: #fff;
+}
+
+/* before | after: the second column arrives as the scene turns */
+.flip {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr 1fr;
+  gap: 0 0.75rem;
+  padding: 0.55rem 0;
+  border-top: 1px solid rgba(127, 127, 127, 0.28);
+  font-size: 0.9375rem;
+  line-height: 1.35;
+}
+@media (max-width: 639px) {
+  .flip {
+    grid-template-columns: 1.35fr 1fr 1fr;
+    padding: 0.36rem 0;
+    font-size: 0.8125rem;
+    line-height: 1.25;
   }
-  45%,
-  80% {
-    stroke-dashoffset: 0;
+}
+.flip--head {
+  border-top: 0;
+  padding-bottom: 0.35rem;
+  font-size: 0.8125rem;
+  opacity: 0.75;
+}
+.flip__before,
+.flip__after {
+  transition:
+    opacity 0.45s var(--ease),
+    translate 0.45s var(--ease);
+}
+.flip:not(.flip--head) .flip__before {
+  font-weight: 600;
+}
+.flip__after {
+  opacity: 0;
+  translate: -8px 0;
+  font-weight: 700;
+}
+[data-turned="true"] .flip:not(.flip--head) .flip__before {
+  opacity: 0.6;
+}
+[data-turned="true"] .flip__after {
+  opacity: 1;
+  translate: 0 0;
+}
+.turn-figure {
+  opacity: 0.16;
+  transition: opacity 0.5s var(--ease);
+}
+[data-turned="true"] .turn-figure {
+  opacity: 1;
+}
+
+/* The bar takes its ink from the light behind it. */
+.world-on .site-bar[data-open="false"] {
+  border-color: transparent;
+  background: transparent;
+  backdrop-filter: none;
+}
+.world-on[data-tone="light"] .site-bar[data-open="false"] {
+  color: #fff;
+}
+.world-on[data-tone="light"] .site-bar[data-open="false"] .site-bar__mark {
+  filter: brightness(0) invert(1);
+}
+.world-on .site-bar[data-open="false"] .label {
+  color: inherit;
+}
+.world-on .site-bar[data-open="false"] nav a:hover {
+  background: rgba(127, 127, 127, 0.22);
+}
+.world-on .site-bar[data-open="false"] nav a[aria-current="page"] {
+  background: var(--ink);
+  color: var(--bg);
+}
+.world-on[data-tone="light"] .site-bar[data-open="false"] nav a[aria-current="page"] {
+  background: var(--secondary);
+  color: var(--ink);
+}
+
+/* The bar's button has to work over all three brand colours: navy in the
+   light scenes, pistachio once it's dark. */
+.site-bar .pill--solid {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #fff;
+}
+.site-bar .pill--solid:hover,
+.world-on[data-tone="light"] .site-bar[data-open="false"] .pill--solid {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--ink);
+}
+
+/* Lines that share one spot; only the current one shows. */
+.swap-line {
+  grid-area: 1 / 1;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s var(--ease);
+}
+.swap-line[data-on="true"] {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* Numbered pills, on the reference's swap curve. */
+.step-pill {
+  display: inline-flex;
+  align-items: center;
+  height: 44px;
+  min-width: 44px;
+  padding: 0 1rem;
+  justify-content: center;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.34);
+  color: var(--ink);
+  font-size: 0.9375rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    background-color 0.4s cubic-bezier(0.76, 0, 0.23, 1),
+    color 0.4s cubic-bezier(0.76, 0, 0.23, 1);
+}
+.step-pill:hover {
+  background: rgba(255, 255, 255, 0.55);
+}
+.step-pill__name {
+  display: grid;
+  grid-template-columns: 0fr;
+  transition: grid-template-columns 0.5s cubic-bezier(0.76, 0, 0.23, 1);
+}
+.step-pill__name > span {
+  overflow: hidden;
+  white-space: nowrap;
+}
+.step-pill[data-on="true"] {
+  background: #fff;
+  color: var(--ink);
+}
+.step-pill[data-on="true"] .step-pill__name {
+  grid-template-columns: 1fr;
+}
+.step-pill[data-on="true"] .step-pill__name > span {
+  padding-left: 0.6em;
+}
+
+.pills-ink .step-pill {
+  background: rgba(13, 27, 43, 0.12);
+  color: var(--ink);
+}
+.pills-ink .step-pill[data-on="true"] {
+  background: var(--ink);
+  color: #fff;
+}
+
+/* Services: every name always readable, the current one open. */
+.tool__name {
+  display: block;
+  width: 100%;
+  padding: 0.45rem 0;
+  text-align: left;
+  font-size: 1.1875rem;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  color: rgba(13, 27, 43, 0.62);
+  cursor: pointer;
+  transition: color 0.3s var(--ease);
+}
+.tool__name:hover,
+.tool[data-on="true"] .tool__name {
+  color: var(--ink);
+}
+.tool[data-on="true"] .tool__name {
+  font-size: 1.5rem;
+}
+.tool__body {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.5s var(--ease);
+}
+.tool__body > div {
+  overflow: hidden;
+  visibility: hidden;
+}
+.tool[data-on="true"] .tool__body {
+  grid-template-rows: 1fr;
+}
+.tool[data-on="true"] .tool__body > div {
+  visibility: visible;
+}
+@media (max-width: 1023px) {
+  .tool:not([data-on="true"]) {
+    display: none;
   }
-  100% {
-    stroke-dashoffset: 120;
-  }
+}
+
+.dash {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+.dash span {
+  width: 100%;
+  height: 3px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.3);
+  transition: background-color 0.3s var(--ease);
+}
+.dash[data-on="true"] span {
+  background: var(--primary);
 }
 
 /* ------------------------------------------------------ reduced motion ---- */
@@ -774,12 +1212,7 @@ select.glass-field {
   *::after {
     animation-duration: 0.001ms !important;
     animation-iteration-count: 1 !important;
+    animation-delay: 0s !important;
     transition-duration: 0.001ms !important;
-  }
-  .char-strip,
-  .char-ladder,
-  .stepper__dot,
-  .packet {
-    display: none;
   }
 }

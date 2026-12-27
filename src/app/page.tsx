@@ -1,21 +1,23 @@
-import Hero from "@/components/Hero";
-import ImpactSummary from "@/components/ImpactSummary";
-import ServiceIndex from "@/components/ServiceIndex";
-import { ProcessStepper } from "@/components/ProcessStages";
 import Praise from "@/components/Praise";
-import CtaBand from "@/components/CtaBand";
+import World from "@/components/world/World";
+import { BuildChapter, CtaChapter, HeroChapter, ImpactChapter, ShipChapter, ToolsChapter } from "@/components/home/Chapters";
+import { availability, cases, stages } from "@/lib/content";
 
-/* White, ink, white, sand, white, accent: every section change is also a
-   surface change, so the page reads as distinct chapters. */
+/* One continuous shot. The canvas is fixed behind the page and the sections
+   below are its script: scroll moves the camera, the light and the story. */
 export default function Home() {
   return (
-    <main>
-      <Hero />
-      <ImpactSummary />
-      <ServiceIndex />
-      <ProcessStepper />
+    <main className="staged">
+      {/* runs before the first paint: hold the page back for its opening */}
+      <script dangerouslySetInnerHTML={{ __html: "if(!location.hash&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.dataset.intro='wait'" }} />
+      <World show="home" figures={cases.map((c) => c.metric.value.toUpperCase())} words={stages.map((s) => s.name.toUpperCase())} />
+      <HeroChapter />
+      <BuildChapter />
+      <ToolsChapter />
+      <ShipChapter />
+      <ImpactChapter />
       <Praise />
-      <CtaBand />
+      <CtaChapter availability={availability()} />
     </main>
   );
 }

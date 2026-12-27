@@ -57,7 +57,8 @@ export default function SiteHeader() {
   return (
     <>
       <header
-        className="fixed inset-x-0 top-0 z-50 border-b border-rule bg-bg/90 backdrop-blur-md"
+        className="site-bar fixed inset-x-0 top-0 z-50 border-b border-rule bg-bg/90 backdrop-blur-md"
+        data-open={open}
         style={{ minHeight: "var(--header-h)" }}
       >
         {/* Flex on phones, three-column grid from md up. The grid can't be used
@@ -74,7 +75,7 @@ export default function SiteHeader() {
               width={64}
               height={64}
               priority
-              className="h-8 w-8 transition-transform duration-500 group-hover:rotate-[-8deg]"
+              className="site-bar__mark h-8 w-8 transition-transform duration-500 group-hover:rotate-[-8deg]"
             />
             <span className="label hidden whitespace-nowrap text-faint transition-colors duration-300 group-hover:text-accent xl:inline">
               {site.location}

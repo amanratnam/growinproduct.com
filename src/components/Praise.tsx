@@ -19,7 +19,7 @@ function widthFor(quote: string) {
 function Card({ review }: { review: Review }) {
   return (
     <figure
-      className={`flex flex-col rounded-[var(--radius)] bg-sand p-6 sm:p-7 ${widthFor(review.quote)}`}
+      className={`flex flex-col rounded-[var(--radius)] bg-white p-6 sm:p-7 ${widthFor(review.quote)}`}
     >
       <span className="display text-[2.5rem] leading-[0.6] text-accent" aria-hidden>
         &ldquo;
@@ -88,7 +88,8 @@ export default function Praise() {
   };
 
   return (
-    <section id="praise" className="section overflow-hidden">
+    <section id="praise" data-chapter="praise" className="chapter chapter--above h-[200svh]">
+      <div className="chapter__pin flex flex-col justify-end overflow-hidden pb-[clamp(24px,6vh,64px)]">
       <div className="shell flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
         <h2 className="display h-section">In their words</h2>
         <div className="hidden gap-3 md:flex">
@@ -99,7 +100,7 @@ export default function Praise() {
 
       <div
         ref={trackRef}
-        className="carousel mt-[var(--head-gap)]"
+        className="carousel mt-[clamp(20px,3vh,36px)]"
         role="region"
         aria-label="Client reviews"
         tabIndex={0}
@@ -123,11 +124,12 @@ export default function Praise() {
       </div>
 
       <div className="shell mt-6 flex items-center justify-between gap-4 md:hidden">
-        <p className="text-sm text-faint">Swipe for more</p>
+        <p className="text-sm text-ink-2">Swipe for more</p>
         <div className="flex gap-3">
           <Arrow dir="prev" disabled={atStart} onClick={() => page(-1)} />
           <Arrow dir="next" disabled={atEnd} onClick={() => page(1)} />
         </div>
+      </div>
       </div>
     </section>
   );
